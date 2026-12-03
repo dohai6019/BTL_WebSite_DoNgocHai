@@ -1,0 +1,101 @@
+name: btl_web_dongochai
+
+services:
+
+  # 1. NGINX WEB SERVER
+  nginx:
+    image: nginx:alpine
+    container_name: haido_nginx
+    restart: unless-stopped
+
+    ports:
+      - "127.0.0.1:8083:80"
+
+    volumes:
+      - ./nginx/default.conf:/etc/nginx/conf.d/default.conf:ro
+      - ./website1:/usr/share/nginx/html/website1:ro
+      - ./website2:/usr/share/nginx/html/website2:ro
+      - ./website_sieuthi:/usr/share/nginx/html/website_sieuthi:ro
+    networks:
+      - haido_network
+
+
+  # 2. NODE RED
+  nodered:
+    image: nodered/node-red:latest
+    container_name: haido_nodered
+    restart: unless-stopped
+
+    ports:
+      - "127.0.0.1:1882:1880"
+
+    volumes:
+      - ./nodered/data:/data
+
+    networks:
+      - haido_network
+
+
+  # 3. MARIADB
+  mariadb:
+    image: mariadb:11
+    container_name: haido_mariadb
+    restart: unless-stopped
+
+    environment:
+      MARIADB_ROOT_PASSWORD: ${DB_ROOT_PASSWORD}
+      MARIADB_DATABASE: web_database
+      MARIADB_USER: haido
+      MARIADB_PASSWORD: ${DB_PASSWORD}
+
+    volumes:
+      - ./mariadb/data:/var/lib/mysql
+
+    networks:
+      - haido_network
+
+
+  # 4. PHPMYADMIN
+  phpmyadmin:
+    image: phpmyadmin:latest
+    container_name: haido_phpmyadmin
+    restart: unless-stopped
+
+    ports:
+      - "127.0.0.1:8082:80"
+
+    environment:
+      PMA_HOST: mariadb
+      PMA_PORT: 3306
+
+    depends_on:
+      - mariadb
+
+    networks:
+      - haido_network
+
+
+  # 5. CLOUDFLARED
+  cloudflared:
+    image: cloudflare/cloudflared:latest
+    container_name: haido_cloudflared
+    restart: unless-stopped
+
+    command:
+      - tunnel
+      - --no-autoupdate
+      - run
+      - --token
+      - ${TUNNEL_TOKEN}
+
+    depends_on:
+      - nginx
+
+    networks:
+      - haido_network
+
+
+# DOCKER NETWORK
+networks:
+  haido_network:
+    driver: bridge

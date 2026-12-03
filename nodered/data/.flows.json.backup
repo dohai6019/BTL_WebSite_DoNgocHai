@@ -1,0 +1,116 @@
+[
+    {
+        "id": "2a652978d26afb3e",
+        "type": "tab",
+        "label": "Flow 1",
+        "disabled": false,
+        "info": "",
+        "env": []
+    },
+    {
+        "id": "b1ba23c67d1c3e89",
+        "type": "tab",
+        "label": "Flow 2",
+        "disabled": false,
+        "info": "",
+        "env": []
+    },
+    {
+        "id": "50caeb2c8d9ad04e",
+        "type": "function",
+        "z": "2a652978d26afb3e",
+        "name": "function 1",
+        "func": "\nreturn msg;",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 520,
+        "y": 300,
+        "wires": [
+            [
+                "ff97b53599136fe8"
+            ]
+        ]
+    },
+    {
+        "id": "3e2dab43d05c72df",
+        "type": "http in",
+        "z": "2a652978d26afb3e",
+        "name": "",
+        "url": "api/data",
+        "method": "get",
+        "upload": false,
+        "skipBodyParsing": false,
+        "swaggerDoc": "",
+        "x": 310,
+        "y": 300,
+        "wires": [
+            [
+                "50caeb2c8d9ad04e"
+            ]
+        ]
+    },
+    {
+        "id": "ff97b53599136fe8",
+        "type": "http response",
+        "z": "2a652978d26afb3e",
+        "name": "",
+        "statusCode": "",
+        "headers": {},
+        "x": 770,
+        "y": 300,
+        "wires": []
+    },
+    {
+        "id": "de3e1e3131705e10",
+        "type": "http in",
+        "z": "b1ba23c67d1c3e89",
+        "name": "API Danh Sách Vàng",
+        "url": "/api/muaban",
+        "method": "get",
+        "upload": false,
+        "skipBodyParsing": false,
+        "swaggerDoc": "",
+        "x": 300,
+        "y": 260,
+        "wires": [
+            [
+                "b3aed948da3c3061"
+            ]
+        ]
+    },
+    {
+        "id": "15fe8932757cfbcb",
+        "type": "http response",
+        "z": "b1ba23c67d1c3e89",
+        "name": "",
+        "statusCode": "",
+        "headers": {},
+        "x": 910,
+        "y": 260,
+        "wires": []
+    },
+    {
+        "id": "b3aed948da3c3061",
+        "type": "function",
+        "z": "b1ba23c67d1c3e89",
+        "name": "Xu Ly Du Lieu Vang",
+        "func": "// BAI TAP 2 - RESTful API\n// Sinh vien: Do Ngoc Hai\n// Ma sinh vien: K235480106019\n\n// Danh sach du lieu ban dau\nlet dssv = [\n    {\n        name: \"Do Ngoc Hai\",\n        money: 123\n    },\n    {\n        name: \"Chu tiem vang\",\n        money: 456\n    },\n    {\n        name: \"Khach hang A\",\n        money: 789\n    }\n];\n\n// Thuat toan xu ly du lieu:\n// 1. Tinh tong so tien\n// 2. Dem so luong thanh vien\n// 3. Phan loai thanh vien theo so tien\n\nlet tongTien = 0;\n\ndssv.forEach(function(item) {\n    tongTien += item.money;\n\n    if (item.money >= 500) {\n        item.rank = \"Khach hang VIP\";\n    } else {\n        item.rank = \"Khach hang thuong\";\n    }\n});\n\n// Tao doi tuong JSON phan hoi\nmsg.payload = {\n    ok: 1,\n    msg: \"thanh cong\",\n\n    dssv: dssv,\n\n    thongke: {\n        soThanhVien: dssv.length,\n        tongTien: tongTien,\n        trungBinh: Math.round(tongTien / dssv.length)\n    }\n};\n\n// Thiet lap dinh dang JSON\nmsg.headers = {\n    \"Content-Type\": \"application/json; charset=utf-8\"\n};\n\n// Tra ket qua\nreturn msg;",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 610,
+        "y": 260,
+        "wires": [
+            [
+                "15fe8932757cfbcb"
+            ]
+        ]
+    }
+]

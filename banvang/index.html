@@ -1,0 +1,236 @@
+
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tiệm vàng Ngọc Hải</title>
+
+<style>
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background: #f8f5ed;
+    color: #333;
+}
+
+header {
+    background: #8c641c;
+    color: white;
+    text-align: center;
+    padding: 35px 15px;
+}
+
+.container {
+    max-width: 950px;
+    margin: 30px auto;
+    padding: 20px;
+}
+
+.info, .data-box {
+    background: white;
+    padding: 25px;
+    margin-bottom: 20px;
+    border-radius: 12px;
+    box-shadow: 0 3px 12px #0001;
+}
+
+h2 {
+    color: #946d20;
+}
+
+.stats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 15px;
+}
+
+.stat {
+    background: #fff8e7;
+    padding: 18px;
+    text-align: center;
+    border-radius: 10px;
+}
+
+.stat strong {
+    display: block;
+    font-size: 25px;
+    color: #946d20;
+    margin-top: 10px;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+th, td {
+    padding: 14px;
+    border-bottom: 1px solid #eee;
+    text-align: left;
+}
+
+th {
+    background: #fff2cf;
+}
+
+button {
+    padding: 12px 20px;
+    border: 0;
+    background: #946d20;
+    color: white;
+    border-radius: 7px;
+    cursor: pointer;
+}
+
+footer {
+    text-align: center;
+    padding: 25px;
+    color: #777;
+}
+
+@media(max-width:600px) {
+    .stats {
+        grid-template-columns: 1fr;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <h1>TIỆM VÀNG NGỌC HẢI</h1>
+    <p>Hệ thống quản lý khách hàng và giao dịch</p>
+</header>
+
+<div class="container">
+
+    <section class="info">
+        <h2>Thông tin sinh viên</h2>
+        <p>Họ và tên: Đỗ Ngọc Hải</p>
+        <p>Mã sinh viên: K235480106019</p>
+        <p>Lớp: K59KTP.K01</p>
+        <p>Học phần: Lập trình web</p>
+    </section>
+
+    <section class="data-box">
+        <h2>Thống kê dữ liệu</h2>
+
+        <div class="stats">
+            <div class="stat">
+                Số khách hàng
+                <strong id="totalMembers">0</strong>
+            </div>
+
+            <div class="stat">
+                Tổng tiền
+                <strong id="totalMoney">0</strong>
+            </div>
+
+            <div class="stat">
+                Trung bình
+                <strong id="averageMoney">0</strong>
+            </div>
+        </div>
+    </section>
+
+    <section class="data-box">
+        <h2>Danh sách khách hàng</h2>
+
+        <button onclick="loadData()">Cập nhật dữ liệu</button>
+
+        <p id="status">Đang tải dữ liệu...</p>
+
+        <table>
+            <thead>
+                <tr>
+                    <th>STT</th>
+                    <th>Họ tên</th>
+                    <th>Số tiền</th>
+                    <th>Phân loại</th>
+                </tr>
+            </thead>
+
+            <tbody id="dataTable"></tbody>
+        </table>
+    </section>
+
+</div>
+
+<footer>
+    Bài tập 2 - RESTful API
+    <br>
+    Đỗ Ngọc Hải - K235480106019
+</footer>
+
+<script>
+const API_URL = "/api/vang";
+
+async function loadData() {
+    const status = document.getElementById("status");
+
+    try {
+        status.textContent = "Đang kết nối API...";
+
+        const response = await fetch(API_URL);
+
+        if (!response.ok) {
+            throw new Error("Lỗi HTTP " + response.status);
+        }
+
+        const result = await response.json();
+
+        if (result.ok !== 1) {
+            throw new Error("Dữ liệu API không hợp lệ");
+        }
+
+        document.getElementById("totalMembers").textContent =
+            result.thongke.soThanhVien;
+
+        document.getElementById("totalMoney").textContent =
+            result.thongke.tongTien.toLocaleString("vi-VN");
+
+        document.getElementById("averageMoney").textContent =
+            result.thongke.trungBinh.toLocaleString("vi-VN");
+
+        const table = document.getElementById("dataTable");
+
+        table.replaceChildren();
+
+        result.dssv.forEach((item, index) => {
+            const row = document.createElement("tr");
+
+            [
+                index + 1,
+                item.name,
+                item.money.toLocaleString("vi-VN"),
+                item.rank
+            ].forEach(value => {
+                const cell = document.createElement("td");
+                cell.textContent = value;
+                row.appendChild(cell);
+            });
+
+            table.appendChild(row);
+        });
+
+        status.textContent = "Kết nối API thành công!";
+        status.style.color = "green";
+
+    } catch (error) {
+        status.textContent = "Lỗi: " + error.message;
+        status.style.color = "red";
+    }
+}
+
+loadData();
+</script>
+
+</body>
+</html>
+
