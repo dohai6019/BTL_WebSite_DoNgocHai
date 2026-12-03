@@ -996,7 +996,7 @@ taiDuLieu();
 
 <img width="945" height="532" alt="image" src="https://github.com/user-attachments/assets/ff9c2808-6206-46a3-883e-3ec0161ff373" />
 
-Chạy trang web bán hoa Link: https://sieuthi.ngochaido.id.vn/
+Chạy trang web sieuthi Link: https://sieuthi.ngochaido.id.vn/
 
 *Tạo thư mục website siêu thị
 
